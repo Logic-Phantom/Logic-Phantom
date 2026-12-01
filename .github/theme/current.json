@@ -1,10 +1,10 @@
 {
-  "id": "aura",
-  "name": "Aura",
-  "layout": "classic",
-  "date": "2026-11-30",
+  "id": "rose-pine",
+  "name": "Rosé Pine",
+  "layout": "dashboard",
+  "date": "2026-12-02",
   "snakeOutputs": [
-    "dist/github-snake.svg?color_snake=#6d28d9&color_dots=#ebedf0,#e9d5ff,#a277ff,#6d28d9,#2e1065",
-    "dist/github-snake-dark.svg?palette=github-dark&color_snake=#61ffca&color_dots=#161b22,#29263c,#4a3f8a,#a277ff,#61ffca"
+    "dist/github-snake.svg?color_snake=#b4637a&color_dots=#ebedf0,#f2e9e1,#d7827e,#b4637a,#575279",
+    "dist/github-snake-dark.svg?palette=github-dark&color_snake=#eb6f92&color_dots=#161b22,#26233a,#524f67,#c4a7e7,#ebbcba"
   ]
 }
