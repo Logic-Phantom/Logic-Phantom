@@ -127,6 +127,7 @@ python .github/theme/render.py --theme dracula --layout hero
 - 장면 레이아웃 6종과 이를 그리는 `fetch.py`, `scenes.py` 추가 (외부 라이브러리 없음)
 - 레이아웃·색·소개글 배치·그림 세부가 매일 자동 변경
 - 기존 레이아웃 5종은 로테이션에서만 빼고 유지, 테마 15종·뱀·통계 카드는 그대로 사용
+- `profile-summary-cards.yml`: 푸시 전에 `git pull --rebase`를 실행해 동시 푸시 충돌 방지
 - 테스트: 레이아웃 11종 렌더링, 120일 × 장면 6종 SVG 문법 검사, 기여가 없는 계정 데이터, 다크/라이트 브라우저 확인
 
 ## 참고
