@@ -1,7 +1,7 @@
 {
   "id": "nord-aurora",
   "name": "Nord Aurora",
-  "layout": "classic",
+  "layout": "skyline",
   "date": "2026-12-03",
   "snakeOutputs": [
     "dist/github-snake.svg?color_snake=#5e81ac&color_dots=#ebedf0,#d8dee9,#88c0d0,#5e81ac,#2e3440",

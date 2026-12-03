@@ -4,6 +4,7 @@
     python .github/theme/render.py --theme dracula --layout terminal  # force (or THEME= / LAYOUT= env)
     python .github/theme/render.py --list 30                        # preview the schedule, writes nothing
 
+Drawn layouts (breakout, departures, ...) get their picture from scenes.py and data.json.
 Content lives in profile.json, colours in themes.json, structure in layouts/*.md.
 Layouts use {{block}} or {{block:arg:arg}} tokens — see BLOCKS below.
 Also writes current.json, which snake.yml reads to colour the contribution snake.
@@ -19,11 +20,16 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote, quote_plus
 
+from scenes import SCENES, Ctx, ghost
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 THEMES = json.loads((HERE / "themes.json").read_text(encoding="utf-8"))
 PROFILE = json.loads((HERE / "profile.json").read_text(encoding="utf-8"))
 LAYOUTS = sorted(p.stem for p in (HERE / "layouts").glob("*.md"))
+# Layouts that take turns. The others stay available through --layout / Run workflow.
+ROTATION = [name for name in PROFILE.get("rotation", []) if name in LAYOUTS] or LAYOUTS
+INTROS = ["prose", "columns", "list"]
 
 KST = timezone(timedelta(hours=9))
 EPOCH = datetime(1970, 1, 1).date()
@@ -65,7 +71,7 @@ def theme_for_day(day):
 
 
 def layout_for_day(day):
-    return pick(LAYOUTS, day, "layout")
+    return pick(ROTATION, day, "layout")
 
 
 # ---------------------------------------------------------------- blocks
@@ -81,8 +87,10 @@ def luminance(hex_color):
 
 
 class Blocks:
-    def __init__(self, theme, date):
+    def __init__(self, theme, date, intro="prose", layout=""):
         self.t = theme
+        self.intro_style = intro
+        self.layout = layout
         self.date = date
         stops = theme["gradient"]
         self.gradient = ",".join(f"{round(i / (len(stops) - 1) * 100)}:{c}" for i, c in enumerate(stops))
@@ -221,6 +229,67 @@ class Blocks:
             "</picture>"
         )
 
+    # -- quiet blocks used by the drawn layouts: text only, no icons or badges
+    def scene(self, width="100%"):
+        # Dated file names, so GitHub's image cache never shows yesterday's drawing.
+        src = f"./assets/{self.layout}-{self.date}"
+        return (
+            "<picture>\n"
+            f'  <source media="(prefers-color-scheme: dark)" srcset="{src}-dark.svg" />\n'
+            f'  <img src="{src}-light.svg" alt="{PROFILE["sceneAlts"][self.layout]}" width="{width}" />\n'
+            "</picture>"
+        )
+
+    def intro(self):
+        return getattr(self, f"_intro_{self.intro_style}")()
+
+    def _intro_prose(self):
+        stack = ", ".join(g["alt"] for g in PROFILE["stack"])
+        return f"**{PROFILE['displayName']}**: {PROFILE['plainAbout']}\n\n{stack}.\n\n{self.links()}"
+
+    def _intro_columns(self):
+        rows = "".join(
+            f'  <tr>\n    <td valign="top">{g["label"]}</td>\n    <td>{g["alt"]}</td>\n  </tr>\n' for g in PROFILE["stack"]
+        )
+        return f"### {PROFILE['displayName']}\n\n{PROFILE['plainAbout']}\n\n<table>\n{rows}</table>\n\n{self.links()}"
+
+    def _intro_list(self):
+        items = "\n".join(f"- {g['label']}: {g['alt']}" for g in PROFILE["stack"])
+        return f"{PROFILE['plainAbout']}\n\n{items}\n\n{self.links()}"
+
+    def links(self):
+        return " / ".join(f"[{l['alt']}]({l['href']})" for l in PROFILE["links"])
+
+    def doors(self):
+        """Hide-and-seek: the phantom is behind a different door each day."""
+        rng = random.Random(f"doors:{self.date}")
+        winner, empty = rng.randrange(5), PROFILE["emptyDoors"][:]
+        rng.shuffle(empty)
+        cells = []
+        for i in range(5):
+            found = '<img src="./assets/phantom.svg" width="72" alt="You found the phantom" />'
+            inside = found if i == winner else empty[i % len(empty)]
+            cells.append(
+                f'    <td width="160" valign="top"><details><summary>Door {i + 1}</summary><br />{inside}</details></td>'
+            )
+        rows = "\n".join(cells)
+        return f"The phantom is behind one of these. It moves every day.\n\n<table>\n  <tr>\n{rows}\n  </tr>\n</table>"
+
+    def numbers(self):
+        names = list(CARD_ALTS)
+        cards = "\n".join([self.card(names[0], "700"), *(self.card(n) for n in names[1:])])
+        return (
+            f"<details>\n<summary>Numbers</summary>\n<br />\n\n{cards}\n\n{self.badges('flat-square')}\n\n"
+            f"{self.cards_credit()}\n\n</details>"
+        )
+
+    def worklog(self):
+        log = (HERE / "worklog.md").read_text(encoding="utf-8").strip()
+        return f"<details>\n<summary>작업 내역</summary>\n\n{log}\n\n</details>"
+
+    def colophon(self):
+        return f'<sub><a href="{DOCS_URL}">{self.layout}, {self.date}. A new page every day at noon, Seoul time.</a></sub>'
+
     # -- outro
     def connect(self, style="for-the-badge"):
         return "\n".join(
@@ -257,6 +326,24 @@ def render(template, blocks):
     out = re.sub(r"\{\{([\w:%.-]+)\}\}", sub, template)
     # Empty optional blocks (e.g. no banner) shouldn't leave stacks of blank lines behind.
     return re.sub(r"\n{3,}", "\n\n", out).strip() + "\n"
+
+
+def write_scene(layout, theme, date):
+    """Draw today's picture into assets/ and drop older ones."""
+    assets = ROOT / "assets"
+    assets.mkdir(exist_ok=True)
+    for old in assets.glob("*-????-??-??-*.svg"):
+        old.unlink()
+
+    def save(name, content):
+        (assets / name).write_text(content, encoding="utf-8", newline="\n")
+
+    figure = ghost(3, "#" + theme["badge"], "#ffffff")
+    save("phantom.svg", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">{figure}</svg>\n')
+    if layout in SCENES:
+        data = json.loads((HERE / "data.json").read_text(encoding="utf-8"))
+        for mode in ("dark", "light"):
+            save(f"{layout}-{date}-{mode}.svg", SCENES[layout](Ctx(data, theme, mode, date, PROFILE)))
 
 
 def snake_outputs(theme):
@@ -300,7 +387,8 @@ def main():
         f"<!-- ⚠️ AUTO-GENERATED by .github/theme/render.py — edit .github/theme/ instead. "
         f"Layout: {layout} · Theme: {theme['id']} · {date} -->\n"
     )
-    readme = header + render(template, Blocks(theme, date))
+    write_scene(layout, theme, date)
+    readme = header + render(template, Blocks(theme, date, pick(INTROS, day, "intro"), layout))
     # newline="\n" keeps LF endings on Windows too, so local runs don't churn the diff.
     (ROOT / "README.md").write_text(readme, encoding="utf-8", newline="\n")
     current = {

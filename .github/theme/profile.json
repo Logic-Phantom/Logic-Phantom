@@ -1,6 +1,17 @@
 {
   "username": "Logic-Phantom",
   "displayName": "Logic_Phantom",
+  "rotation": ["breakout", "departures", "receipt", "skyline", "aquarium", "metro"],
+  "plainAbout": "Full-stack developer in Seoul. I like automating boring things and keeping code small enough to change.",
+  "sceneAlts": {
+    "breakout": "A pixel phantom plays Breakout; every brick is a day with contributions",
+    "departures": "Airport departure board listing recently updated repositories",
+    "receipt": "Printed receipt that totals a year of contributions and languages",
+    "skyline": "Night skyline of Seoul; each building is one week of contributions",
+    "aquarium": "Aquarium where each fish is a repository",
+    "metro": "Metro line whose stations are recently updated repositories"
+  },
+  "emptyDoors": ["Just coats.", "A semicolon.", "Someone's TODO from 2019.", "Works on my machine.", "404."],
   "heroDesc": "Full-stack developer · Seoul",
   "typingLines": [
     "Hi, I'm Logic_Phantom",
