@@ -1,10 +1,10 @@
 {
-  "id": "aura",
-  "name": "Aura",
-  "layout": "aquarium",
-  "date": "2026-12-29",
+  "id": "solarized",
+  "name": "Solarized",
+  "layout": "skyline",
+  "date": "2026-12-30",
   "snakeOutputs": [
-    "dist/github-snake.svg?color_snake=#6d28d9&color_dots=#ebedf0,#e9d5ff,#a277ff,#6d28d9,#2e1065",
-    "dist/github-snake-dark.svg?palette=github-dark&color_snake=#61ffca&color_dots=#161b22,#29263c,#4a3f8a,#a277ff,#61ffca"
+    "dist/github-snake.svg?color_snake=#cb4b16&color_dots=#ebedf0,#eee8d5,#a7d6cf,#2aa198,#1a6b65",
+    "dist/github-snake-dark.svg?palette=github-dark&color_snake=#cb4b16&color_dots=#161b22,#073642,#0b5e64,#2aa198,#93e0d6"
   ]
 }
